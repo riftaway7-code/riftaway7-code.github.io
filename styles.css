@@ -1,5 +1,5 @@
 :root {
-  --bg: #06040a;
+  --bg: #281833;
   --bg-panel: #0b0810;
   --accent: #b26bff;
   --accent-dim: #7c4fb0;
@@ -15,8 +15,6 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
-
 body {
   margin: 0;
   background: var(--bg);
@@ -25,15 +23,78 @@ body {
   overflow-x: hidden;
 }
 
+.page {
+  display: none;
+}
+.page.active {
+  display: block;
+}
+
 .hero {
   position: relative;
   min-height: 100vh;
-  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   z-index: 2;
   padding: 40px 20px;
+}
+.hero.active {
+  display: flex;
+}
+
+#sticky-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  background: rgba(40, 24, 51, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  pointer-events: none;
+}
+#sticky-nav.visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.sticky-logo {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 0 12px var(--accent-glow);
+}
+.sticky-links {
+  display: flex;
+  gap: 28px;
+}
+.sticky-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  transition: color 0.2s, text-shadow 0.2s;
+}
+.sticky-links a:hover,
+.sticky-links a.current {
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--accent-glow);
+}
+
+@media (max-width: 640px) {
+  .sticky-links { gap: 16px; }
+  #sticky-nav { padding: 14px 20px; }
 }
 
 .wordmark {
@@ -97,7 +158,6 @@ main {
 
 .section {
   padding-top: 120px;
-  scroll-margin-top: 40px;
 }
 
 .section-head {
@@ -131,6 +191,12 @@ main {
   display: flex;
   flex-direction: column;
   gap: 1px;
+}
+
+@media (min-width: 1100px) {
+  #work {
+    margin-left: calc(-1 * (100vw - 900px) / 2);
+  }
 }
 .project {
   display: flex;

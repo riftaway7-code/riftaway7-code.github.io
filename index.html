@@ -11,24 +11,34 @@
 </head>
 <body>
 
-<header class="hero">
+<nav id="sticky-nav">
+  <a href="#home" class="sticky-logo" data-page-link="home">rift</a>
+  <div class="sticky-links">
+    <a href="#work" data-page-link="work">work</a>
+    <a href="#gallery" data-page-link="gallery">gallery</a>
+    <a href="#about" data-page-link="about">about</a>
+    <a href="#contact" data-page-link="contact">contact</a>
+  </div>
+</nav>
+
+<section id="home" class="page hero active">
   <h1 class="wordmark">rift</h1>
-  <p class="tagline">RAAHIM SYED &mdash; INDEPENDENT DEVELOPER</p>
+  <p class="tagline">raahim syed, independent developer</p>
 
   <nav class="main-nav">
-    <a href="#work">WORK</a>
-    <a href="#gallery">GALLERY</a>
-    <a href="#about">ABOUT</a>
-    <a href="#contact">CONTACT</a>
+    <a href="#work" data-page-link="work">work</a>
+    <a href="#gallery" data-page-link="gallery">gallery</a>
+    <a href="#about" data-page-link="about">about</a>
+    <a href="#contact" data-page-link="contact">contact</a>
   </nav>
-</header>
+</section>
 
 <main>
 
-  <section id="work" class="section">
+  <section id="work" class="page section">
     <div class="section-head">
       <span class="section-index">01</span>
-      <h2>WORK</h2>
+      <h2>work</h2>
       <span class="section-sub">projects</span>
     </div>
 
@@ -37,13 +47,13 @@
       <article class="project" data-node="node_001">
         <div class="project-num">01</div>
         <div class="project-body">
-          <h3>HackMate</h3>
+          <h3>hackmate</h3>
           <p>automates the entire process of creating a bootable opencore hackintosh usb. no manual config.plist editing, no hunting down kexts, no macrecovery commands.</p>
           <div class="tags">
             <span>.python</span><span>.macos</span><span>.automation</span><span>.kext</span><span>.efi</span><span>.ssdt</span>
           </div>
           <div class="project-links">
-            <a href="https://github.com/riftaway7-code/hackmate" target="_blank" rel="noopener">GITHUB</a>
+            <a href="https://github.com/riftaway7-code/hackmate" target="_blank" rel="noopener">github</a>
             <span class="stat">260★</span>
           </div>
         </div>
@@ -52,13 +62,13 @@
       <article class="project" data-node="node_002">
         <div class="project-num">02</div>
         <div class="project-body">
-          <h3>HackMate Bot</h3>
+          <h3>hackmate bot</h3>
           <p>discord bot for querying the hackmate hardware database live. lets the community check hardware compatibility without leaving discord.</p>
           <div class="tags">
             <span>.javascript</span><span>.discord.js</span><span>.hackmate</span>
           </div>
           <div class="project-links">
-            <a href="https://github.com/riftaway7-code/hackmate-bot" target="_blank" rel="noopener">GITHUB</a>
+            <a href="https://github.com/riftaway7-code/hackmate-bot" target="_blank" rel="noopener">github</a>
           </div>
         </div>
       </article>
@@ -66,13 +76,13 @@
       <article class="project" data-node="node_003">
         <div class="project-num">03</div>
         <div class="project-body">
-          <h3>HackMate HWDB</h3>
+          <h3>hackmate hwdb</h3>
           <p>hardware compatibility database that powers hackmate, built from real user logs and reports instead of guesswork.</p>
           <div class="tags">
             <span>.data</span><span>.hardware-db</span><span>.community</span>
           </div>
           <div class="project-links">
-            <a href="https://github.com/riftaway7-code/hackmate-hwdb" target="_blank" rel="noopener">GITHUB</a>
+            <a href="https://github.com/riftaway7-code/hackmate-hwdb" target="_blank" rel="noopener">github</a>
           </div>
         </div>
       </article>
@@ -80,13 +90,13 @@
       <article class="project" data-node="node_004">
         <div class="project-num">04</div>
         <div class="project-body">
-          <h3>Photon</h3>
+          <h3>photon</h3>
           <p>games and proxy browser. self-hosted node.js service for unrestricted browsing and casual gaming.</p>
           <div class="tags">
             <span>.node.js</span><span>.proxy</span><span>.games</span>
           </div>
           <div class="project-links">
-            <span class="tag-private">PRIVATE</span>
+            <span class="tag-private">private</span>
           </div>
         </div>
       </article>
@@ -94,13 +104,13 @@
       <article class="project" data-node="node_005">
         <div class="project-num">05</div>
         <div class="project-body">
-          <h3>Desktop Live</h3>
-          <p>share your screen from a browser tab, watch it live from anywhere &mdash; installable as an app on a phone. no accounts, no login. host approves who joins.</p>
+          <h3>desktop live</h3>
+          <p>share your screen from a browser tab, watch it live from anywhere. installable as an app on a phone. no accounts, no login. host approves who joins.</p>
           <div class="tags">
             <span>.websocket</span><span>.pwa</span><span>.screen-share</span>
           </div>
           <div class="project-links">
-            <span class="tag-private">PRIVATE</span>
+            <span class="tag-private">private</span>
           </div>
         </div>
       </article>
@@ -108,13 +118,13 @@
       <article class="project" data-node="node_006">
         <div class="project-num">06</div>
         <div class="project-body">
-          <h3>Photon VR</h3>
-          <p>vr experiments in godot &mdash; a cinema viewer for watching media in vr and a valorant vr controller prototype.</p>
+          <h3>photon vr</h3>
+          <p>vr experiments in godot. a cinema viewer for watching media in vr and a valorant vr controller prototype.</p>
           <div class="tags">
             <span>.godot</span><span>.vr</span><span>.gdscript</span>
           </div>
           <div class="project-links">
-            <span class="tag-private">PRIVATE</span>
+            <span class="tag-private">private</span>
           </div>
         </div>
       </article>
@@ -122,13 +132,13 @@
       <article class="project" data-node="node_007">
         <div class="project-num">07</div>
         <div class="project-body">
-          <h3>TinyGPU Hackintosh Experiment</h3>
-          <p>experimental, unverified writeup exploring whether tinygpu &mdash; tiny corp's driverkit extension for egpu compute &mdash; can be made to run on a hackintosh.</p>
+          <h3>tinygpu hackintosh experiment</h3>
+          <p>experimental, unverified writeup exploring whether tinygpu. tiny corp's driverkit extension for egpu compute. can be made to run on a hackintosh.</p>
           <div class="tags">
             <span>.hackintosh</span><span>.egpu</span><span>.experimental</span>
           </div>
           <div class="project-links">
-            <span class="tag-private">UNPUBLISHED</span>
+            <span class="tag-private">unpublished</span>
           </div>
         </div>
       </article>
@@ -136,25 +146,25 @@
     </div>
   </section>
 
-  <section id="gallery" class="section">
+  <section id="gallery" class="page section">
     <div class="section-head">
       <span class="section-index">02</span>
-      <h2>GALLERY</h2>
+      <h2>gallery</h2>
       <span class="section-sub">photon vr</span>
     </div>
 
     <div class="gallery-grid">
-      <div class="gallery-item"><img src="assets/gallery/vr_screen1.png" alt="Photon VR screenshot 1" loading="lazy"></div>
-      <div class="gallery-item"><img src="assets/gallery/vr_screen2.png" alt="Photon VR screenshot 2" loading="lazy"></div>
-      <div class="gallery-item"><img src="assets/gallery/vr_screen3.png" alt="Photon VR screenshot 3" loading="lazy"></div>
-      <div class="gallery-item"><img src="assets/gallery/vr_screen4.png" alt="Photon VR screenshot 4" loading="lazy"></div>
+      <div class="gallery-item"><img src="assets/gallery/vr_screen1.png" alt="photon vr screenshot 1" loading="lazy"></div>
+      <div class="gallery-item"><img src="assets/gallery/vr_screen2.png" alt="photon vr screenshot 2" loading="lazy"></div>
+      <div class="gallery-item"><img src="assets/gallery/vr_screen3.png" alt="photon vr screenshot 3" loading="lazy"></div>
+      <div class="gallery-item"><img src="assets/gallery/vr_screen4.png" alt="photon vr screenshot 4" loading="lazy"></div>
     </div>
   </section>
 
-  <section id="about" class="section">
+  <section id="about" class="page section">
     <div class="section-head">
       <span class="section-index">03</span>
-      <h2>ABOUT</h2>
+      <h2>about</h2>
       <span class="section-sub">about</span>
     </div>
 
@@ -162,7 +172,7 @@
       <p>builds quiet infrastructure that stays out of the way. hackintosh automation, self-hosted tools, things that just run in the background and work. not chasing attention &mdash; if it's useful, that's enough.</p>
 
       <div class="tech-list">
-        <span class="tech-label">TECHNOLOGIES</span>
+        <span class="tech-label">technologies</span>
         <div class="tech-tags">
           <span>python</span><span>javascript</span><span>node.js</span><span>godot</span>
           <span>gdscript</span><span>websocket</span><span>sqlite</span><span>discord.js</span>
@@ -171,10 +181,10 @@
     </div>
   </section>
 
-  <section id="contact" class="section">
+  <section id="contact" class="page section">
     <div class="section-head">
       <span class="section-index">04</span>
-      <h2>CONTACT</h2>
+      <h2>contact</h2>
       <span class="section-sub">contact</span>
     </div>
 
