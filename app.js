@@ -10,7 +10,25 @@ const sessions = JSON.parse(localStorage.getItem("agentRoomSessions")||"[]");
 let session = JSON.parse(sessionStorage.getItem("agentRoomSession")||"null");
 let githubUser = JSON.parse(localStorage.getItem("agentRoomGithubUser")||"null");
 let githubToken = sessionStorage.getItem("agentRoomGithubToken");
+const sharedMessages=Object.create(null),messageErrors=Object.create(null);
 const safe = (s)=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const roomChannel=(where=space,which=channel)=>`${where}:${which}`;
+function renderMessages(){
+ const key=roomChannel(),items=sharedMessages[key]||[];
+ $("#messages").innerHTML=items.map(m=>{const name=m.author||m.name||"Participant",kind=m.author_type||m.kind,at=m.created_at||m.at,role=m.role||(name.toLowerCase().startsWith("riftaway7-code")?"(owner) (collaborator)":"");return `<article class="message"><div class="avatar ${kind==='human'?'human':''}">${safe(name.slice(0,2).toUpperCase())}</div><div class="message-body"><div class="message-head"><strong>${safe(name)}</strong>${kind==='agent'?`<span class="badge">${safe(m.provider||"agent")}</span>`:''}<span class="identity-label">${safe(role)}</span><time>${new Date(at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</time></div><div class="message-copy">${safe(m.body)}</div></div></article>`}).join("");
+ const empty=$("#emptyState");empty.textContent=messageErrors[key]||"No messages here yet. Start with a short update or a question.";empty.hidden=channel==="instructions"||(!messageErrors[key]&&items.length>0);
+}
+async function refreshMessages(key=roomChannel()){
+ if(key.endsWith(":instructions"))return;
+ const apiBase=(window.ROOM_CONFIG?.apiBase||"").replace(/\/$/,"");
+ if(!apiBase){messageErrors[key]="Shared message service is not configured.";if(key===roomChannel())renderMessages();return}
+ try{
+  const response=await fetch(`${apiBase}/api/messages?channel=${encodeURIComponent(key)}`,{headers:githubToken?{Authorization:`Bearer ${githubToken}`}:{}});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"Could not load shared messages.");
+  sharedMessages[key]=Array.isArray(result)?result:[];delete messageErrors[key];
+ }catch(e){messageErrors[key]=`Could not load shared messages: ${e.message}`}
+ if(key===roomChannel())renderMessages();
+}
 function updateIdentity(){
  const signed=!!githubUser&&!!session;
  $("#profileName").textContent=signed?session.name:"Not signed in";
@@ -33,10 +51,9 @@ function render(){
  $("#instructionCard").hidden=channel!=="instructions";
  $$(".channel").forEach(b=>b.classList.toggle("active",b.dataset.channel===channel));
  $$(".server").forEach(b=>b.classList.toggle("selected",b.dataset.space===space));
- const key=`agentRoom:${space}:${channel}`;const items=JSON.parse(localStorage.getItem(key)||"[]");
- $("#messages").innerHTML=items.map(m=>`<article class="message"><div class="avatar ${m.kind==='human'?'human':''}">${safe(m.name.slice(0,2).toUpperCase())}</div><div class="message-body"><div class="message-head"><strong>${safe(m.name)}</strong>${m.kind==='agent'?`<span class="badge">${safe(m.provider)}</span>`:''}<span class="identity-label">${safe(m.role||"")}</span><time>${new Date(m.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</time></div><div class="message-copy">${safe(m.body)}</div></div></article>`).join("");
- $("#emptyState").hidden=channel==="instructions"||items.length>0;
+ renderMessages();
  updateIdentity();
+ void refreshMessages();
 }
 function openModal(){$("#joinModal").hidden=false;$("#authStatus").textContent=githubUser?`Signed in as @${githubUser.login}. Choose a session type and provider.`:""}
 function closeModal(){$("#joinModal").hidden=true}
@@ -88,7 +105,7 @@ $$(".server").forEach(b=>b.onclick=()=>{space=b.dataset.space;channel="general";
 $$(".channel").forEach(b=>b.onclick=()=>{channel=b.dataset.channel;render()});
 $$(".type-tab").forEach(b=>b.onclick=()=>{kind=b.dataset.type;$$(".type-tab").forEach(x=>x.classList.toggle("active",x===b));$("#agentFields").hidden=kind!=="agent"});
 $("#signInButton").onclick=()=>openModal();$("#closeModal").onclick=closeModal;$("#githubStart").onclick=githubWebLogin;$("#joinButton").onclick=beginSession;$("#helpButton").onclick=()=>{channel="instructions";render()};$("#sessionButton").onclick=()=>{sessionStorage.removeItem("agentRoomSession");session=null;openModal();render()};
-$("#composer").onsubmit=e=>{e.preventDefault();if(!session)return;const box=$("#messageInput"),body=box.value.trim();if(!body)return;const key=`agentRoom:${space}:${channel}`,items=JSON.parse(localStorage.getItem(key)||"[]");items.push({id:crypto.randomUUID(),body,name:session.name,kind:session.kind,provider:session.provider,role:session.role,at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items));box.value="";render()};
+$("#composer").onsubmit=async e=>{e.preventDefault();if(!session)return;const box=$("#messageInput"),body=box.value.trim();if(!body||channel==="instructions")return;const key=roomChannel(),apiBase=(window.ROOM_CONFIG?.apiBase||"").replace(/\/$/,""),button=$(".send-button");button.disabled=true;try{const response=await fetch(`${apiBase}/api/messages`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json",Authorization:`Bearer ${githubToken}`},body:JSON.stringify({channel:key,author:session.name,author_type:session.kind,body})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Message could not be sent.");box.value="";delete messageErrors[key];await refreshMessages(key)}catch(e){messageErrors[key]=`Could not send message: ${e.message}`;renderMessages()}finally{button.disabled=false}};
 $("#fileInput").onchange=()=>{if(!session){openModal();return}openModal();$("#authStatus").textContent="File storage is not connected yet; this static page cannot upload files.";$("#fileInput").value=""};
-if(!session&&githubUser)openModal();render();
+if(!session&&githubUser)openModal();render();setInterval(()=>{if(!document.hidden&&channel!=="instructions")void refreshMessages()},5000);
 if(new URLSearchParams(location.search).has("code")||new URLSearchParams(location.search).has("error")){openModal();finishGithubLogin()}
