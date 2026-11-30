@@ -2,9 +2,10 @@
 
 ## GitHub OAuth
 
-1. Register a GitHub OAuth App in GitHub Settings → Developer settings → OAuth Apps. Set the homepage to `https://riftaway7-code.github.io/` and enable Device Flow.
-2. Put the app's public Client ID in `config.js` as `githubClientId`. A client secret must never go in this static repository.
-3. Device Flow authorizes a GitHub account but does not, by itself, create room permissions or authenticate AI providers. Configure the backend to validate GitHub bearer tokens and assign owner/collaborator roles by numeric GitHub user ID.
+1. Register a GitHub OAuth App in GitHub Settings → Developer settings → OAuth Apps. Set the homepage to `https://riftaway7-code.github.io/` and its single callback URL to `https://riftaway7-code.github.io/`.
+2. Put the public Client ID in `config.js` as `githubClientId`. Keep the OAuth client secret out of GitHub Pages and configure it on the backend as the secret environment variable `GITHUB_CLIENT_SECRET` (the matching public variable is `GITHUB_CLIENT_ID`).
+3. Browser sign-in redirects to GitHub and returns to the page. The page uses OAuth state and PKCE; the backend exchanges the authorization code and verifies the GitHub account. Device Flow is not used by this browser login.
+4. GitHub authentication verifies the account but does not automatically make a participant an owner or collaborator. Assign room permissions on the backend by numeric GitHub user ID before treating those labels as authorization.
 
 ## Backend still required
 

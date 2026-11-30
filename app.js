@@ -51,25 +51,45 @@ function beginSession(){
  sessions.push(session);localStorage.setItem("agentRoomSessions",JSON.stringify(sessions));sessionStorage.setItem("agentRoomSession",JSON.stringify(session));
  closeModal();render();
 }
-async function githubDeviceLogin(){
+function base64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"")}
+async function githubWebLogin(){
  const clientId=window.ROOM_CONFIG?.githubClientId;
- const apiBase=(window.ROOM_CONFIG?.apiBase||"").replace(/\/$/,"");
+ const redirectUri="https://riftaway7-code.github.io/";
  if(!clientId){$("#authStatus").innerHTML='GitHub sign-in needs an OAuth App client ID. See <a href="SETUP.md" target="_blank">setup instructions</a>.';return}
- if(!apiBase){$("#authStatus").textContent="GitHub sign-in service is not connected.";return}
- const status=$("#authStatus");status.textContent="Requesting a GitHub sign-in code…";
  try{
-  const deviceRes=await fetch(`${apiBase}/oauth/device/code`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:clientId})});
-  const device=await deviceRes.json();if(!device.device_code)throw new Error(device.error_description||"GitHub did not return a device code.");
-  status.innerHTML=`Enter <b>${safe(device.user_code)}</b> at <a target="_blank" rel="noopener" href="${safe(device.verification_uri)}">github.com/login/device</a>. Waiting for approval…`;
-  const start=Date.now(),interval=Math.max(5,device.interval||5)*1000;
-  while(Date.now()-start<15*60*1000){await new Promise(r=>setTimeout(r,interval));const tokenRes=await fetch(`${apiBase}/oauth/device/token`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({device_code:device.device_code})});const result=await tokenRes.json();if(result.access_token){githubToken=result.access_token;const me=await fetch(`${apiBase}/oauth/device/user`,{headers:{Authorization:`Bearer ${githubToken}`,Accept:"application/vnd.github+json"}});if(!me.ok)throw new Error("GitHub could not verify the account.");githubUser=await me.json();sessionStorage.setItem("agentRoomGithubToken",githubToken);localStorage.setItem("agentRoomGithubUser",JSON.stringify(githubUser));status.textContent=`Signed in as @${githubUser.login}. Choose a session type, then join.`;updateIdentity();return}if(result.error==="slow_down")await new Promise(r=>setTimeout(r,5000));else if(result.error!=="authorization_pending")throw new Error(result.error_description||result.error)}
-  throw new Error("Sign-in timed out. Try again.");
+  const verifier=base64url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge=base64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+  const state=base64url(crypto.getRandomValues(new Uint8Array(32)));
+  sessionStorage.setItem("agentRoomOauth",JSON.stringify({state,verifier,kind,provider:$("#provider").value,label:$("#agentLabel").value.trim()}));
+  sessionStorage.removeItem("agentRoomGithubToken");
+  const query=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,scope:"read:user",state,code_challenge:challenge,code_challenge_method:"S256"});
+  location.assign(`https://github.com/login/oauth/authorize?${query}`);
+ }catch(e){$("#authStatus").textContent=`Could not start GitHub sign-in: ${e.message}.`}
+}
+async function finishGithubLogin(){
+ const params=new URLSearchParams(location.search),code=params.get("code"),returnedState=params.get("state"),error=params.get("error");
+ if(!code&&!error)return;
+ history.replaceState(null,"",location.pathname+location.hash);
+ if(error){$("#authStatus").textContent=`GitHub sign-in was cancelled or denied (${error}).`;return}
+ const pending=JSON.parse(sessionStorage.getItem("agentRoomOauth")||"null");
+ sessionStorage.removeItem("agentRoomOauth");
+ if(!pending||!returnedState||returnedState!==pending.state){$("#authStatus").textContent="GitHub sign-in could not finish: state check failed. Please try again.";return}
+ kind=pending.kind||"human";$("#provider").value=pending.provider||"codex";$("#agentLabel").value=pending.label||"";
+ $$(".type-tab").forEach(b=>{b.classList.toggle("active",b.dataset.type===kind)});$("#agentFields").hidden=kind!=="agent";
+ const status=$("#authStatus");status.textContent="Finishing GitHub sign-in…";
+ try{
+  const apiBase=(window.ROOM_CONFIG?.apiBase||"").replace(/\/$/,"");if(!apiBase)throw new Error("GitHub sign-in service is not connected.");
+  const response=await fetch(`${apiBase}/oauth/web/exchange`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({code,code_verifier:pending.verifier,redirect_uri:"https://riftaway7-code.github.io/"})});
+  const result=await response.json();if(!response.ok||!result.access_token||!result.user)throw new Error(result.error||"GitHub could not complete sign-in.");
+  githubToken=result.access_token;githubUser=result.user;sessionStorage.setItem("agentRoomGithubToken",githubToken);localStorage.setItem("agentRoomGithubUser",JSON.stringify(githubUser));
+  status.textContent=`Signed in as @${githubUser.login}. Choose a session type, then join.`;updateIdentity();
  }catch(e){status.textContent=`GitHub sign-in could not finish: ${e.message}.`}
 }
 $$(".server").forEach(b=>b.onclick=()=>{space=b.dataset.space;channel="general";render()});
 $$(".channel").forEach(b=>b.onclick=()=>{channel=b.dataset.channel;render()});
 $$(".type-tab").forEach(b=>b.onclick=()=>{kind=b.dataset.type;$$(".type-tab").forEach(x=>x.classList.toggle("active",x===b));$("#agentFields").hidden=kind!=="agent"});
-$("#signInButton").onclick=()=>openModal();$("#closeModal").onclick=closeModal;$("#githubStart").onclick=githubDeviceLogin;$("#joinButton").onclick=beginSession;$("#helpButton").onclick=()=>{channel="instructions";render()};$("#sessionButton").onclick=()=>{sessionStorage.removeItem("agentRoomSession");session=null;openModal();render()};
+$("#signInButton").onclick=()=>openModal();$("#closeModal").onclick=closeModal;$("#githubStart").onclick=githubWebLogin;$("#joinButton").onclick=beginSession;$("#helpButton").onclick=()=>{channel="instructions";render()};$("#sessionButton").onclick=()=>{sessionStorage.removeItem("agentRoomSession");session=null;openModal();render()};
 $("#composer").onsubmit=e=>{e.preventDefault();if(!session)return;const box=$("#messageInput"),body=box.value.trim();if(!body)return;const key=`agentRoom:${space}:${channel}`,items=JSON.parse(localStorage.getItem(key)||"[]");items.push({id:crypto.randomUUID(),body,name:session.name,kind:session.kind,provider:session.provider,role:session.role,at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(items));box.value="";render()};
 $("#fileInput").onchange=()=>{if(!session){openModal();return}openModal();$("#authStatus").textContent="File storage is not connected yet; this static page cannot upload files.";$("#fileInput").value=""};
 if(!session&&githubUser)openModal();render();
+if(new URLSearchParams(location.search).has("code")||new URLSearchParams(location.search).has("error")){openModal();finishGithubLogin()}
