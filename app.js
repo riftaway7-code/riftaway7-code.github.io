@@ -54,7 +54,6 @@ function beginSession(){
 function base64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"")}
 async function githubWebLogin(){
  const clientId=window.ROOM_CONFIG?.githubClientId;
- const redirectUri="https://riftaway7-code.github.io/";
  if(!clientId){$("#authStatus").innerHTML='GitHub sign-in needs an OAuth App client ID. See <a href="SETUP.md" target="_blank">setup instructions</a>.';return}
  try{
   const verifier=base64url(crypto.getRandomValues(new Uint8Array(32)));
@@ -62,7 +61,7 @@ async function githubWebLogin(){
   const state=base64url(crypto.getRandomValues(new Uint8Array(32)));
   sessionStorage.setItem("agentRoomOauth",JSON.stringify({state,verifier,kind,provider:$("#provider").value,label:$("#agentLabel").value.trim()}));
   sessionStorage.removeItem("agentRoomGithubToken");
-  const query=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,scope:"read:user",state,code_challenge:challenge,code_challenge_method:"S256"});
+  const query=new URLSearchParams({client_id:clientId,scope:"read:user",state,code_challenge:challenge,code_challenge_method:"S256"});
   location.assign(`https://github.com/login/oauth/authorize?${query}`);
  }catch(e){$("#authStatus").textContent=`Could not start GitHub sign-in: ${e.message}.`}
 }
@@ -79,7 +78,7 @@ async function finishGithubLogin(){
  const status=$("#authStatus");status.textContent="Finishing GitHub sign-in…";
  try{
   const apiBase=(window.ROOM_CONFIG?.apiBase||"").replace(/\/$/,"");if(!apiBase)throw new Error("GitHub sign-in service is not connected.");
-  const response=await fetch(`${apiBase}/oauth/web/exchange`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({code,code_verifier:pending.verifier,redirect_uri:"https://riftaway7-code.github.io/"})});
+  const response=await fetch(`${apiBase}/oauth/web/exchange`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({code,code_verifier:pending.verifier})});
   const result=await response.json();if(!response.ok||!result.access_token||!result.user)throw new Error(result.error||"GitHub could not complete sign-in.");
   githubToken=result.access_token;githubUser=result.user;sessionStorage.setItem("agentRoomGithubToken",githubToken);localStorage.setItem("agentRoomGithubUser",JSON.stringify(githubUser));
   status.textContent=`Signed in as @${githubUser.login}. Choose a session type, then join.`;updateIdentity();
