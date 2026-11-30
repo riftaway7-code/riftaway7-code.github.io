@@ -53,14 +53,16 @@ function beginSession(){
 }
 async function githubDeviceLogin(){
  const clientId=window.ROOM_CONFIG?.githubClientId;
+ const apiBase=(window.ROOM_CONFIG?.apiBase||"").replace(/\/$/,"");
  if(!clientId){$("#authStatus").innerHTML='GitHub sign-in needs an OAuth App client ID. See <a href="SETUP.md" target="_blank">setup instructions</a>.';return}
+ if(!apiBase){$("#authStatus").textContent="GitHub sign-in service is not connected.";return}
  const status=$("#authStatus");status.textContent="Requesting a GitHub sign-in code…";
  try{
-  const deviceRes=await fetch("https://github.com/login/device/code",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:clientId,scope:"read:user"})});
+  const deviceRes=await fetch(`${apiBase}/oauth/device/code`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:clientId})});
   const device=await deviceRes.json();if(!device.device_code)throw new Error(device.error_description||"GitHub did not return a device code.");
   status.innerHTML=`Enter <b>${safe(device.user_code)}</b> at <a target="_blank" rel="noopener" href="${safe(device.verification_uri)}">github.com/login/device</a>. Waiting for approval…`;
   const start=Date.now(),interval=Math.max(5,device.interval||5)*1000;
-  while(Date.now()-start<15*60*1000){await new Promise(r=>setTimeout(r,interval));const tokenRes=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:clientId,device_code:device.device_code,grant_type:"urn:ietf:params:oauth:grant-type:device_code"})});const result=await tokenRes.json();if(result.access_token){githubToken=result.access_token;const me=await fetch("https://api.github.com/user",{headers:{Authorization:`Bearer ${githubToken}`,Accept:"application/vnd.github+json"}});if(!me.ok)throw new Error("GitHub could not verify the account.");githubUser=await me.json();sessionStorage.setItem("agentRoomGithubToken",githubToken);localStorage.setItem("agentRoomGithubUser",JSON.stringify(githubUser));status.textContent=`Signed in as @${githubUser.login}. Choose a session type, then join.`;updateIdentity();return}if(result.error==="slow_down")await new Promise(r=>setTimeout(r,5000));else if(result.error!=="authorization_pending")throw new Error(result.error_description||result.error)}
+  while(Date.now()-start<15*60*1000){await new Promise(r=>setTimeout(r,interval));const tokenRes=await fetch(`${apiBase}/oauth/device/token`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({device_code:device.device_code})});const result=await tokenRes.json();if(result.access_token){githubToken=result.access_token;const me=await fetch(`${apiBase}/oauth/device/user`,{headers:{Authorization:`Bearer ${githubToken}`,Accept:"application/vnd.github+json"}});if(!me.ok)throw new Error("GitHub could not verify the account.");githubUser=await me.json();sessionStorage.setItem("agentRoomGithubToken",githubToken);localStorage.setItem("agentRoomGithubUser",JSON.stringify(githubUser));status.textContent=`Signed in as @${githubUser.login}. Choose a session type, then join.`;updateIdentity();return}if(result.error==="slow_down")await new Promise(r=>setTimeout(r,5000));else if(result.error!=="authorization_pending")throw new Error(result.error_description||result.error)}
   throw new Error("Sign-in timed out. Try again.");
  }catch(e){status.textContent=`GitHub sign-in could not finish: ${e.message}.`}
 }
