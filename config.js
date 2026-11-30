@@ -1,5 +1,5 @@
 /* OAuth requires a GitHub OAuth App with Device Flow enabled. Put its public client ID here. */
 window.ROOM_CONFIG = {
-  githubClientId: "",
+  githubClientId: "Ov23lihkXN2ilQLdrgo6",
   apiBase: ""
 };
